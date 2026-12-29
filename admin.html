@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Painel Arena 7</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Outfit:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1a1a1a;--mu:#6b6b6b;--ln:#ececec;--or:#ff8f41;--br:#3a1c0a}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#f6f6f6;color:var(--ink);font:16px/1.45 Outfit,system-ui,sans-serif}
+h1,h2{margin:0}
+input,textarea,button{font:inherit}
+.top{background:var(--or);color:var(--br);padding:14px 16px;position:sticky;top:0;z-index:2}
+.row{max-width:640px;margin:auto;display:flex;align-items:center;gap:12px}
+.top img{width:44px;height:44px;border-radius:50%;background:#fff}
+.top h1{font-family:'Lilita One',sans-serif;font-weight:400;font-size:22px;flex:1;white-space:nowrap}
+.lk{background:none;border:0;color:var(--br);font-weight:600;padding:10px 4px;cursor:pointer;text-decoration:underline}
+main{max-width:640px;margin:auto;padding:16px}
+.card{background:#fff;border-radius:16px;padding:20px}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input[type=text],input[type=email],input[type=password],input[inputmode],textarea{width:100%;padding:12px 14px;border:1.5px solid #d9d9d9;border-radius:12px;background:#fff;font-size:16px}
+input:focus,textarea:focus{outline:2px solid var(--or);border-color:var(--or)}
+textarea{min-height:90px;resize:vertical}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font-weight:700;cursor:pointer;margin-top:18px;background:var(--br);color:#fff}
+.btn.sec{background:#fff;color:var(--ink);border:1.5px solid #d9d9d9}
+.msg{margin:12px 0 0;color:#b3261e;font-size:15px}
+.dica{color:var(--mu);font-size:14px;margin:6px 0 0}
+#busca{margin-bottom:6px}
+.cat{font-weight:700;font-size:19px;margin:22px 0 8px}
+.prod{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid var(--ln);padding:10px 12px;cursor:pointer}
+.lista{border-radius:14px;overflow:hidden}
+.prod .ph{width:56px;height:56px;border-radius:8px;flex:none;object-fit:cover}
+.prod div{flex:1}
+.prod b{display:block;font-weight:600}
+.prod small{color:var(--mu)}
+.prod span.ed{color:#d9661f;font-weight:600;font-size:14px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:5;display:flex;align-items:flex-end;justify-content:center}
+.sheet .card{width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px 20px 28px}
+.foto{display:flex;gap:14px;align-items:center}
+.foto .ph,.foto img{width:110px;height:110px;border-radius:12px;object-fit:cover;flex:none}
+.foto div{flex:1}
+.fb{display:inline-block;border:1.5px solid #d9d9d9;border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer;background:#fff;margin:0 0 8px}
+.dupla{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--br);color:#fff;padding:12px 20px;border-radius:99px;font-weight:600;z-index:9}
+</style>
+</head>
+<body>
+<header class="top"><div class="row"><img src="logo.png" alt=""><h1>Painel</h1><a class="lk" href="./" target="_blank">Ver cardápio</a><button class="lk" id="sair" hidden>Sair</button></div></header>
+
+<main>
+<p class="card msg" id="semconfig" hidden>O painel ainda não está ligado ao Supabase. Preencha o arquivo config.js.</p>
+
+<form class="card" id="login" hidden>
+<h2 style="font-size:22px">Entrar</h2>
+<p class="dica">Acesso só para a equipe da Arena 7.</p>
+<label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required>
+<label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required>
+<button class="btn" type="submit">Entrar</button>
+<p class="msg" id="lmsg"></p>
+</form>
+
+<div id="painel" hidden>
+<label for="busca" style="margin-top:0">Buscar produto</label>
+<input id="busca" type="text" placeholder="Ex.: tapioca, picanha, açaí">
+<p class="dica">Toque em um produto para mudar nome, descrição, preço ou foto.</p>
+<div id="lista"></div>
+</div>
+</main>
+
+<div class="sheet" id="sheet" hidden>
+<form class="card" id="ed">
+<h2 style="font-size:22px" id="etit">Editar produto</h2>
+<label>Foto</label>
+<div class="foto"><span id="eprev"></span><div>
+<label class="fb" for="efile">Escolher foto</label><input id="efile" type="file" accept="image/*" hidden>
+<button class="fb" type="button" id="erem">Remover foto</button>
+<p class="dica">A foto é cortada em quadrado automaticamente.</p></div></div>
+<label for="enome">Nome</label><input id="enome" type="text" required>
+<label for="edesc">Descrição</label><textarea id="edesc"></textarea>
+<div id="eprecos"></div>
+<p class="msg" id="emsg"></p>
+<button class="btn" type="submit" id="esalvar">Salvar</button>
+<button class="btn sec" type="button" id="ecancel">Cancelar</button>
+</form>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="estrutura.js"></script>
+<script src="ilustracoes.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=v=>v==null?'Sem preço':'R$ '+Number(v).toFixed(2).replace('.',',');
+const BR=v=>v==null?'':Number(v).toFixed(2).replace('.',',');
+const G=Object.fromEntries(GRUPOS.map(g=>[g.id,g]));
+const toast=t=>{const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,2600)};
+const thumb=p=>p.foto_url?`<img class="ph" src="${esc(p.foto_url)}" alt="">`:ILL(esc(p.nome),G[p.grupo]?.ilustracao||'plate');
+let sb,P=[],atual=null,novaFoto=null,removerFoto=false;
+
+function preco(s){s=s.trim();if(!s)return null;s=s.replace(/[^\d,.]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const n=Number(s);if(!isFinite(n))throw 'Preço inválido: use números, por exemplo 25,00';return Math.round(n*100)/100}
+
+function lista(){
+  const t=$('busca').value.trim().toLowerCase();
+  const by={};P.filter(p=>!t||p.nome.toLowerCase().includes(t)).forEach(p=>(by[p.grupo]??=[]).push(p));
+  $('lista').innerHTML=CATEGORIAS.map(c=>{const gs=GRUPOS.filter(g=>g.cat==c.id&&by[g.id]);if(!gs.length)return'';
+    return `<p class="cat">${esc(c.nome)}</p><div class="lista">${gs.flatMap(g=>by[g.id].sort((a,b)=>a.ordem-b.ordem)).map(p=>{const g=G[p.grupo];const pr=g?.dois?`Individual ${R(p.preco)} · Para 2 ${R(p.preco2)}`:R(p.preco);return `<button class="prod" data-id="${esc(p.id)}">${thumb(p)}<div><b>${esc(p.nome)}</b><small>${pr}</small></div><span class="ed">Editar</span></button>`}).join('')}</div>`}).join('')||'<p class="dica">Nenhum produto encontrado.</p>';
+}
+
+async function carregar(){
+  const {data,error}=await sb.from('produtos').select('*').order('ordem');
+  if(error){toast('Erro ao carregar os produtos');return}
+  P=data;lista();
+}
+
+function prevFoto(){
+  const p=atual;
+  if(novaFoto)$('eprev').innerHTML=`<img src="${URL.createObjectURL(novaFoto)}" alt="">`;
+  else if(p.foto_url&&!removerFoto)$('eprev').innerHTML=`<img src="${esc(p.foto_url)}" alt="">`;
+  else $('eprev').innerHTML=ILL(esc(p.nome),G[p.grupo]?.ilustracao||'plate');
+  $('erem').hidden=!(novaFoto||(p.foto_url&&!removerFoto));
+}
+
+function abrir(id){
+  atual=P.find(p=>p.id==id);if(!atual)return;novaFoto=null;removerFoto=false;$('efile').value='';$('emsg').textContent='';
+  const g=G[atual.grupo]||{};
+  $('etit').textContent=atual.nome;$('enome').value=atual.nome;$('edesc').value=atual.descricao||'';
+  $('eprecos').innerHTML=g.dois?`<div class="dupla"><div><label for="ep1">Preço individual</label><input id="ep1" inputmode="decimal" placeholder="0,00" value="${BR(atual.preco)}"></div><div><label for="ep2">Preço para 2</label><input id="ep2" inputmode="decimal" placeholder="0,00" value="${BR(atual.preco2)}"></div></div>`:`<label for="ep1">Preço (R$)</label><input id="ep1" inputmode="decimal" placeholder="0,00" value="${BR(atual.preco)}"><p class="dica">Deixe em branco para não mostrar preço.</p>`;
+  prevFoto();$('sheet').hidden=false;
+}
+
+async function quadrada(file){
+  const bmp=await createImageBitmap(file);const s=Math.min(bmp.width,bmp.height);
+  const c=document.createElement('canvas');c.width=c.height=1000;
+  c.getContext('2d').drawImage(bmp,(bmp.width-s)/2,(bmp.height-s)/2,s,s,0,0,1000,1000);
+  return new Promise(r=>c.toBlob(r,'image/jpeg',.85));
+}
+
+async function salvar(e){
+  e.preventDefault();$('emsg').textContent='';const b=$('esalvar');
+  try{
+    const up={nome:$('enome').value.trim(),descricao:$('edesc').value.trim(),preco:preco($('ep1').value),atualizado_em:new Date().toISOString()};
+    if($('ep2'))up.preco2=preco($('ep2').value);
+    if(!up.nome)throw 'Coloque um nome';
+    b.disabled=true;b.textContent='Salvando…';
+    if(novaFoto){
+      const blob=await quadrada(novaFoto);const path=`${atual.id}-${Date.now()}.jpg`;
+      const r=await sb.storage.from('fotos').upload(path,blob,{contentType:'image/jpeg'});
+      if(r.error)throw 'Não foi possível enviar a foto';
+      up.foto_url=sb.storage.from('fotos').getPublicUrl(path).data.publicUrl;
+    }else if(removerFoto)up.foto_url=null;
+    const {data,error}=await sb.from('produtos').update(up).eq('id',atual.id).select();
+    if(error||!data?.length)throw 'Não foi possível salvar. Entre de novo e tente outra vez.';
+    Object.assign(atual,data[0]);$('sheet').hidden=true;lista();toast('Salvo! Já aparece no cardápio.');
+  }catch(x){$('emsg').textContent=typeof x=='string'?x:'Algo deu errado. Tente de novo.'}
+  finally{b.disabled=false;b.textContent='Salvar'}
+}
+
+function tela(logado){$('login').hidden=logado;$('painel').hidden=!logado;$('sair').hidden=!logado;if(logado)carregar()}
+
+if(!/^https:/.test(SUPABASE_URL)||!window.supabase){$('semconfig').hidden=false}
+else{
+  sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  sb.auth.getSession().then(({data})=>tela(!!data.session));
+  $('login').addEventListener('submit',async e=>{e.preventDefault();$('lmsg').textContent='';
+    const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('senha').value});
+    if(error)$('lmsg').textContent='E-mail ou senha incorretos.';else tela(true)});
+  $('sair').addEventListener('click',async()=>{await sb.auth.signOut();tela(false)});
+  $('busca').addEventListener('input',lista);
+  $('lista').addEventListener('click',e=>{const b=e.target.closest('.prod');if(b)abrir(b.dataset.id)});
+  $('efile').addEventListener('change',e=>{const f=e.target.files[0];if(f){novaFoto=f;removerFoto=false;prevFoto()}});
+  $('erem').addEventListener('click',()=>{novaFoto=null;removerFoto=true;$('efile').value='';prevFoto()});
+  $('ecancel').addEventListener('click',()=>$('sheet').hidden=true);
+  $('ed').addEventListener('submit',salvar);
+}
+}
+</script>
+</body>
+</html>
